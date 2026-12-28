@@ -1,0 +1,2 @@
+typedef __SIZE_TYPE__ size_t; void*malloc(size_t);void*calloc(size_t,size_t);void free(void*);void qsort(void*,size_t,size_t,int(*)(const void*,const void*));
+#define NULL ((void*)0)

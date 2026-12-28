@@ -1,0 +1,1 @@
+double pow(double,double),exp(double),log(double),log2(double),log10(double),sin(double),cos(double),atan2(double,double),fmod(double,double),sqrt(double),fabs(double),fmin(double,double),fmax(double,double),floor(double),ceil(double);

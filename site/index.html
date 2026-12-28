@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KeyTrue piano tuner</title>
+<meta name="claude:search" content="KeyTrue is a piano tuner that runs in the browser. It listens through the microphone, measures the strings of all 88 keys, works out a stretch curve for that piano and shows how sharp or flat each key is with a needle on a dial, moving stripes, a cents number and graphs. Deep red screen with an ivory keyboard. Also known as an electronic tuning device, strobe tuner or piano tuning app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="KeyTrue">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="theme-color" content="#240c12">
+<style>
+:root{color-scheme:dark;--bg:#240c12;--panel:#36151e;--line:#643341;--ink:#f8efe2;--mute:#cbaeb0;--sel:#ffd166;--good:#7fe0a8;--sharp:#ff9166;--flat:#82c7ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:0;border-radius:9px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.seg{display:flex;background:var(--panel);border-radius:9px}
+.seg button{flex:1;background:none;padding:0 8px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+#app{height:100dvh;max-width:900px;margin:auto;display:flex;flex-direction:column}
+main{flex:1;min-height:0}
+#tune{height:100%;display:flex;flex-direction:column;gap:9px;padding:9px 14px}
+.row{display:flex;align-items:center;gap:9px}
+.row .seg{flex:1}
+#progress,#detail{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.note{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#name{font:600 66px/1 Didot,"Bodoni 72","Playfair Display",Georgia,serif;white-space:nowrap}
+#name small{font-size:27px;color:var(--mute);font-weight:400}
+.num{text-align:right}
+#cents{font:600 44px/1.1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;background:var(--panel);border-radius:9px;touch-action:none}
+#strobe{height:clamp(120px,25dvh,230px);flex:none}#graph{flex:1;min-height:90px}#keys{height:52px;flex:none;border-radius:4px;background:none}
+.page{height:100%;overflow-y:auto;padding:14px 16px 40px;-webkit-overflow-scrolling:touch}
+.page h1{font:600 34px/1.1 Didot,"Bodoni 72",Georgia,serif;margin:4px 0 14px}
+.page section{background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.page h2{font-size:17px;margin:0 0 8px}
+.page p{color:var(--mute);font-size:14px;margin:8px 0 0;max-width:70ch}
+.page section button{background:var(--line)}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+input[type=number],input[type=text],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=number]{width:96px;text-align:right}
+input[type=text],textarea{width:100%}
+input[type=range]{width:100%;accent-color:var(--sel);height:32px;margin:0}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--sel)}
+.sl{margin-top:6px}.sl span{display:flex;justify-content:space-between;font-size:15px;font-variant-numeric:tabular-nums}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sel)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.piano{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.piano button.open{flex:1;text-align:left;background:none;padding:4px 0;overflow-wrap:anywhere}
+.piano small{display:block;color:var(--mute)}
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;color:var(--mute)}
+nav button[aria-current=page]{color:var(--sel);font-weight:600}
+#start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:5}
+#start h1{font:600 48px/1 Didot,"Bodoni 72",Georgia,serif;margin:0}
+#start p{max-width:34ch;margin:0;color:var(--mute)}
+#start #msg{color:var(--sharp)}
+#go{background:var(--ink);color:var(--bg);font-weight:600;padding:0 28px;min-height:54px}
+@media(min-width:700px){#name{font-size:84px}#cents{font-size:58px}#strobe{height:260px}#keys{height:76px}}
+@media(max-height:600px){#name{font-size:44px}#cents{font-size:32px}#strobe{height:110px}#keys{height:36px}#graph{min-height:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+<div id="tune">
+  <div class="row"><div class="seg" id="activity"><button data-v="measure">Measure</button><button data-v="tune">Tune</button></div><span id="progress"></span></div>
+  <div class="note"><div id="name"></div><div class="num"><div id="cents">–</div><div id="detail"></div></div></div>
+  <canvas id="strobe" aria-hidden="true"></canvas>
+  <div class="seg" id="gsel"><button data-v="curve">Curve</button><button data-v="pitch">Pitch</button><button data-v="spectrum">Spectrum</button><button data-v="strings">Strings</button></div>
+  <canvas id="graph" role="img" aria-label="Graph of the current view"></canvas>
+  <canvas id="keys" role="slider" tabindex="0" aria-label="Key" aria-valuemin="1" aria-valuemax="88"></canvas>
+  <div class="row"><button id="prev" aria-label="Previous key">◀</button><div class="seg" id="mode"><button data-v="auto">Auto</button><button data-v="step">Nearby</button><button data-v="lock">Lock</button></div><button id="next" aria-label="Next key">▶</button><button id="tone" aria-pressed="false">Tone</button></div>
+</div>
+<div id="setup" class="page" hidden>
+  <h1>Setup</h1>
+  <section><h2>Pitch</h2>
+    <label class="f">A4 in Hz<input id="a4" type="number" inputmode="decimal" min="400" max="460" step="0.5"></label>
+    <div class="btns" id="a4s"><button>415</button><button>432</button><button>440</button><button>442</button></div></section>
+  <section><h2>Temperament</h2><select id="temp" aria-label="Temperament" style="width:100%"></select><div id="custom"></div></section>
+  <section><h2>Stretch</h2><select id="style" aria-label="Stretch style" style="width:100%"></select>
+    <details><summary>Fine control</summary><div id="sliders"></div></details>
+    <p>The stretch follows your piano's own strings. These set which intervals matter most.</p></section>
+  <section><h2>Flat pianos</h2><label class="f">Pitch raise<input id="raise" type="checkbox"></label>
+    <div id="raiseopts" hidden><div class="sl"><span>Overpull<b id="stv"></b></span><input id="strength" type="range" min="0.3" max="1.5" step="0.05" aria-label="Overpull"></div>
+    <div class="sl"><span>Never more than<b id="capv"></b></span><input id="cap" type="range" min="5" max="35" step="1" aria-label="Overpull limit"></div></div>
+    <p>Aims sharp by a share of how flat each area was when measured, because the rest of the piano sinks as you add tension. Measure first, tune everything once with this on, then once more with it off. Old or rusty strings can break and fly: raise in several small passes and wear eye protection.</p></section>
+  <section><h2>Reference tone</h2><div class="sl"><span>Partials<b id="partv"></b></span><input id="parts" type="range" min="1" max="8" step="1" aria-label="Partials in the tone"></div></section>
+  <section><h2>Calibrate</h2><label class="f">Known tone in Hz<input id="calhz" type="number" inputmode="decimal" value="440"></label>
+    <div class="btns"><button id="calgo">Listen</button><button id="caluse" disabled>Use this correction</button><button id="calreset">Reset</button></div>
+    <p id="calout" role="status"></p><p>Only needed if you own a tone source you trust more than this device. Most people can skip it.</p></section>
+  <section><h2>This piano</h2><div class="btns"><button id="visit">Start a new tuning visit</button><button id="clear">Clear all measurements</button></div>
+    <p>A new visit keeps the string measurements and forgets the old pitches.</p></section>
+</div>
+<div id="pianos" class="page" hidden>
+  <h1>Pianos</h1>
+  <section><h2>Open now</h2><label>Name<input id="pname" type="text"></label><label style="display:block;margin-top:8px">Notes<textarea id="pnotes" rows="2"></textarea></label><p id="pstat"></p></section>
+  <section><h2>Saved</h2><div id="list"></div><div class="btns"><button id="new">New piano</button><button id="export">Export</button><button id="import">Import</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="saved" role="status"></p></section>
+</div>
+</main>
+<nav><button data-v="tune">Tune</button><button data-v="setup">Setup</button><button data-v="pianos">Pianos</button></nav>
+</div>
+<div id="start"><h1>KeyTrue</h1><p>Set the phone near the strings, somewhere quiet. Sound is analysed on this device and never recorded.</p><button id="go">Start listening</button><p id="msg" role="alert"></p><button id="skip">Look around first</button><p id="offline" role="status"></p></div>
+<dialog id="dlg" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:320px"><p id="dtext" style="margin-top:0"></p><div class="btns"><button id="dyes" style="background:var(--sharp);color:var(--bg)"></button><button id="dno" style="background:var(--line)">Cancel</button></div></dialog>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
