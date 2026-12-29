@@ -17,7 +17,7 @@ void qsort(void*v,size_t n,size_t w,int(*f)(const void*,const void*)){ u8*b=v;  
   if(n<2) return; size_t s=n/2,e=n;
   for(;;){ if(s) s--; else { if(--e==0) return; SW(0,e) }
     size_t r=s,c; while((c=2*r+1)<e){ if(c+1<e&&f(b+c*w,b+(c+1)*w)<0) c++; if(f(b+r*w,b+c*w)>=0) break; SW(r,c) r=c; } } }
-static tc_ctx *C; static tc_tracker T; static float in[TC_FRAME], bands[240];
+static tc_ctx *C; static tc_tracker T; static float in[TC_FRAME], bands[240], zoom[241];
 static double io[5][88], res[80]; static int has[88];
 X(init) void init(void){ C=tc_create(); tc_tracker_reset(&T); }
 X(in_ptr) float *in_ptr(void){ return in; }
@@ -26,10 +26,12 @@ X(res_ptr) double *res_ptr(void){ return res; }
 X(bands_ptr) float *bands_ptr(void){ return bands; }
 X(reset) void reset(void){ tc_tracker_reset(&T); }
 // io[0]=measured B in, io[1]=B out, io[2]=curve out / target in, res[0..7]=style
-X(model) void model(void){ tc_style s={res[0],res[1],res[2],res[3],res[4],res[5],res[6],res[7]}; tc_fill_B(io[0],io[1]); tc_curve(io[1],&s,io[2]); }
+X(model) void model(void){ tc_style s={res[0],res[1],res[2],res[3],res[4],res[5],res[6],res[7],res[8],res[9],res[10],res[11]}; tc_fill_B(io[0],io[1]); tc_curve(io[1],&s,io[2]); }
 // io[3]=deviation (NaN = unknown) in, io[4]=overpull out
-X(over) void over(double k,double cap){ for(int i=0;i<88;i++){ has[i]=io[3][i]==io[3][i]; if(!has[i]) io[3][i]=0; } tc_overpull(io[3],has,k,cap,io[4]); }
+X(over) void over(double k,double cap,int wound){ for(int i=0;i<88;i++){ has[i]=io[3][i]==io[3][i]; if(!has[i]) io[3][i]=0; } tc_overpull(io[3],has,k,cap,wound,io[4]); }
 X(partial) double partial(int k,int n,double a4,double c,double B){ return tc_partial_freq(k,n,a4,c,B); }
+X(zoom_ptr) float *zoom_ptr(void){ return zoom; }
+X(zoomed) double zoomed(double fs,double f0,double span){ return tc_zoom(in,fs,f0,span,zoom,241); }
 X(tone) double tone(double fs,double g){ return tc_measure_tone(C,in,fs,g); }
 X(analyze) int analyze(double fs,double a4,int lo,int hi,double range){
   tc_result r; double c=0,b=0; tc_analyze(C,in,fs,a4,io[2],io[1],lo,hi,range,&r);

@@ -280,7 +280,7 @@ final class AppModel: ObservableObject {
             if let d = deviation(piano.before[k], k) { dev[k] = d; has[k] = 1 }
         }
         var over = [Double](repeating: 0, count: Keys.count)
-        tc_overpull(dev, has, overpullStrength, overpullCap, &over)
+        tc_overpull(dev, has, overpullStrength, overpullCap, 28, &over)
         overpull = over
         updateSettings()
     }

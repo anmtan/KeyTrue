@@ -111,6 +111,11 @@ void tc_curve(const double *B, const tc_style *s, double *c) {
         add_pair(A, B, k, k + 12, 10, 5, s->oct105 * sig((13 - k) / 3.0));
         add_pair(A, B, k, k + 19, 3, 1, s->twelfth31 * sig((k - 14) / 5.0));
         add_pair(A, B, k, k + 24, 4, 1, s->dbl41 * sig((k - 26) / 5.0));
+        add_pair(A, B, k, k + 5, 4, 3, s->fourth43 * sig((k - 20) / 4.0));
+        add_pair(A, B, k, k + 7, 3, 2, s->fifth32 * sig((k - 20) / 4.0));
+        add_pair(A, B, k, k + 7, 6, 4, s->fifth32 * sig((32 - k) / 4.0));
+        add_pair(A, B, k, k + 31, 6, 1, s->nineteenth61 * sig((k - 8) / 4.0));
+        add_pair(A, B, k, k + 36, 8, 1, s->triple81 * sig((k - 8) / 4.0));
     }
     for (int k = 1; k < TC_KEYS - 1; k++) {       // smoothness
         int i[3] = {k - 1, k, k + 1}; double v[3] = {1, -2, 1};
@@ -399,6 +404,32 @@ void tc_spectrum(const tc_ctx *c, double fs, double f0, double f1, float *out, i
     }
 }
 
+double tc_zoom(const float *x, double fs, double f0, double span, float *out, int n) {
+    enum { BL = 64, M = TC_FRAME / BL };
+    double zr[M], zi[M], w = 2 * PI * f0 / fs, cr = cos(w), ci = -sin(w), r = 1, i = 0;
+    for (int m = 0; m < M; m++) {                 // shift f0 to zero and thin out
+        double a = 0, b = 0;
+        for (int j = 0; j < BL; j++) {
+            double v = x[m * BL + j]; a += v * r; b += v * i;
+            double t = r * cr - i * ci; i = r * ci + i * cr; r = t;
+        }
+        double h = 0.5 - 0.5 * cos(2 * PI * (m + 0.5) / M); zr[m] = a * h; zi[m] = b * h;
+        double g = 1 / sqrt(r * r + i * i); r *= g; i *= g;
+    }
+    double mx = 1e-12;
+    for (int k = 0; k < n; k++) {
+        double c = span * (2.0 * k / (n - 1) - 1), d = f0 * (pow(2, c / 1200) - 1);
+        double u = 2 * PI * d * BL / fs, ur = cos(u), ui = -sin(u), pr = 1, pi = 0, sr = 0, si = 0;
+        for (int m = 0; m < M; m++) {
+            sr += zr[m] * pr - zi[m] * pi; si += zr[m] * pi + zi[m] * pr;
+            double t = pr * ur - pi * ui; pi = pr * ui + pi * ur; pr = t;
+        }
+        double a = sqrt(sr * sr + si * si) * 4.0 / TC_FRAME; out[k] = (float)a; if (a > mx) mx = a;
+    }
+    for (int k = 0; k < n; k++) out[k] = (float)(20 * log10(out[k] / mx + 1e-6));
+    return mx;
+}
+
 double tc_measure_tone(tc_ctx *c, const float *x, double fs, double guess) {
     spectrum(c, x + TC_FRAME - NF);
     int i0 = (int)(guess * 0.985 * NF / fs), i1 = (int)(guess * 1.015 * NF / fs) + 1, b = -1;
@@ -431,14 +462,14 @@ int tc_tracker_push(tc_tracker *t, const tc_result *r, double *cents, double *B)
     return 1;
 }
 
-void tc_overpull(const double *dev, const int *has, double strength, double cap, double *out) {
+void tc_overpull(const double *dev, const int *has, double strength, double cap, int wound, double *out) {
     for (int k = 0; k < TC_KEYS; k++) {
         double sw = 0, s = 0;
         for (int j = 0; j < TC_KEYS; j++) if (has[j]) {
             double d = (j - k) / 4.0, w = exp(-0.5 * d * d) + 1e-6; sw += w; s += w * dev[j];
         }
         double flat = sw > 0 ? -s / sw : 0;
-        double frac = 0.10 + 0.22 * sig((k - 30) / 4.0);   // wound bass needs least
+        double frac = 0.10 + 0.22 * sig((k - wound - 2) / 4.0);   // wound bass needs least
         out[k] = clampd(flat * frac * strength, 0, cap);
     }
 }

@@ -46,7 +46,8 @@ struct Style: Codable, Equatable {
 
     var core: tc_style {
         tc_style(oct21: oct21, oct42: oct42, oct63: oct63, oct105: oct105,
-                 twelfth31: twelfth, dbl41: double, extra_treble: extraTreble, extra_bass: extraBass)
+                 twelfth31: twelfth, dbl41: double, extra_treble: extraTreble, extra_bass: extraBass,
+                 fourth43: 0, fifth32: 0, nineteenth61: 0, triple81: 0)
     }
 }
 

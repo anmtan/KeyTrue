@@ -32,6 +32,7 @@ typedef struct {            // interval weights, 0...1 each
     double oct21, oct42, oct63, oct105, twelfth31, dbl41;
     double extra_treble;    // cents added gradually up to C8
     double extra_bass;      // cents subtracted gradually down to A0
+    double fourth43, fifth32, nineteenth61, triple81;   // more interval weights, 0...1
 } tc_style;
 
 typedef struct {            // collects frames until a reading is steady
@@ -57,6 +58,9 @@ void tc_analyze(tc_ctx *c, const float *x, double fs, double a4,
                 int lo, int hi, double range, tc_result *r);
 // Peak spectrum in dB (0 = loudest), n log-spaced bands from f_lo to f_hi.
 void tc_spectrum(const tc_ctx *c, double fs, double f_lo, double f_hi, float *out, int n);
+// Fine spectrum around f0 (one partial), +-span cents, n points, dB below its peak.
+// Each string of a unison shows as its own peak. Returns the peak amplitude.
+double tc_zoom(const float *x, double fs, double f0, double span, float *out, int n);
 // Exact frequency of a steady tone near `guess` Hz; 0 when absent.
 double tc_measure_tone(tc_ctx *c, const float *x, double fs, double guess);
 
@@ -66,7 +70,8 @@ int tc_tracker_push(tc_tracker *t, const tc_result *r, double *cents, double *B)
 
 // Pitch raise: extra cents to aim sharp, from how flat each key was measured.
 // has[k] != 0 marks measured keys. strength 1 = normal, cap limits the result.
-void tc_overpull(const double *dev, const int *has, double strength, double cap, double *out);
+// wound: the highest key with copper-wound strings (they need less overpull).
+void tc_overpull(const double *dev, const int *has, double strength, double cap, int wound, double *out);
 
 #ifdef __cplusplus
 }
