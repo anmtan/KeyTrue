@@ -58,6 +58,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 #gsel{overflow-x:auto;scrollbar-width:none}#gsel button{flex:1 0 auto;font-size:14px;padding:0 5px}
 .tri{display:grid;grid-template-columns:28px 1fr 52px 52px;gap:8px;align-items:center;font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums}.tri i{height:8px;width:var(--v);background:var(--c);border-radius:4px}.tri span,.tri small:last-child{text-align:right}.tri small{color:var(--mute)}
 .rep{display:flex;gap:12px;padding:6px 0}.rep b{width:64px;flex:none}.visit{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 12px}.visit small,.entry small{display:block;color:var(--mute)}.entry{border-top:1px solid var(--line);padding:10px 0;margin-top:8px}.entry p{color:var(--ink);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 8px}#vgraph{height:170px;margin-top:10px;background:var(--bg)}
+#newver{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--ink);color:var(--bg)}#newver span{flex:1}#newver button{background:var(--bg);color:var(--ink)}
 nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border-radius:0;color:var(--mute)}
 nav button[aria-current=page]{color:var(--sel);font-weight:600}
@@ -103,6 +104,7 @@ nav button[aria-current=page]{color:var(--sel);font-weight:600}
     <p id="calout" role="status"></p><p>Only needed if you own a tone source you trust more than this device. Most people can skip it.</p></section>
   <section><h2>This piano</h2><div class="btns"><button id="visit">Start a new tuning visit</button><button id="clear">Clear all measurements</button></div>
     <p>A new visit saves this one to History, keeps the string measurements and clears the pitches.</p></section>
+  <section><h2>About KeyTrue</h2><b id="ver2"></b><div class="btns"><button id="check">Check for updates</button></div><p id="upd" role="status"></p></section>
 </div>
 <div id="history" class="page" hidden>
   <h1>History</h1>
@@ -116,9 +118,10 @@ nav button[aria-current=page]{color:var(--sel);font-weight:600}
   <section><h2>Saved</h2><input id="find" type="text" aria-label="Search pianos" placeholder="Search"><div id="list"></div><div class="btns"><button id="new">New piano</button><button id="export">Export</button><button id="import">Import</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="saved" role="status"></p></section>
 </div>
 </main>
+<div id="newver" role="status" hidden><span>A new version is ready.</span><button id="reload">Update now</button><button id="later">Later</button></div>
 <nav><button data-v="tune">Tune</button><button data-v="setup">Setup</button><button data-v="history">History</button><button data-v="pianos">Pianos</button></nav>
 </div>
-<div id="start"><h1>KeyTrue</h1><p>Set the phone near the strings, somewhere quiet. Sound is analysed on this device and never recorded.</p><button id="go">Start listening</button><p id="msg" role="alert"></p><button id="skip">Look around first</button><p id="offline" role="status"></p></div>
+<div id="start"><h1>KeyTrue</h1><p>Set the phone near the strings, somewhere quiet. Sound is analysed on this device and never recorded.</p><button id="go">Start listening</button><p id="msg" role="alert"></p><button id="skip">Look around first</button><p id="offline" role="status"></p><p id="ver"></p></div>
 <dialog id="dlg" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:320px"><p id="dtext" style="margin-top:0"></p><div class="btns"><button id="dyes" style="background:var(--sharp);color:var(--bg)"></button><button id="dno" style="background:var(--line)">Cancel</button></div></dialog>
 <script src="core.js"></script>
 <script src="app.js"></script>

@@ -60,18 +60,22 @@ Pianos live only on the phone. Use **Pianos > Export** after each tuning. Deleti
 
 ## Update the website
 
-After changing any file, raise the number in the `CACHE` line of `sw.js`, then in Terminal:
+After changing any file, in Terminal:
 
     cd ~/Documents/Claude/KeyTrue
-    git add -A
-    git commit -m "Update KeyTrue"
-    git push
+    bash publish.sh "What changed"
 
-Wait a few minutes, open the app online, close it, and open it again.
+It raises the version number, commits and pushes. The website updates a few minutes later.
+
+## Check the version on your phone
+
+The version is on the start screen and at the bottom of Setup, under **About KeyTrue**. The phone looks for a new
+version each time you open the app while online, then updates itself or shows **Update now**. You can also tap
+**Check for updates**. Don't delete the icon to force an update, because that can delete your pianos.
 
 ## What is here
 
-- `index.html`, `app.js`, `mic.js`, `core.js`, `sw.js`, `manifest.webmanifest` and the icons are the whole app.
+- `index.html`, `app.js`, `mic.js`, `core.js`, `sw.js`, `manifest.webmanifest` and the icons are the whole app. `publish.sh` uploads changes.
 - `source/xcode-project/KeyTrue/Core/` is the tuning engine in C. `source/engine-build/build.sh` turns it into `core.js`
   (needs LLVM's clang with wasm-ld, and python3).
 - `source/xcode-project/` is an older native iPhone version. It needs Xcode, has not been compiled, and lacks the newer features.

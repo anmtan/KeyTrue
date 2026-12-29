@@ -1,4 +1,5 @@
 {
+const VERSION = 3, RELEASED = '28 Dec 2026';   // publish.sh raises these together with sw.js
 const $ = id => document.getElementById(id), N = 88, FRAME = 48000;
 const css = getComputedStyle(document.documentElement), C = {};
 for (const n of ['bg', 'panel', 'line', 'ink', 'mute', 'sel', 'good', 'sharp', 'flat']) C[n] = css.getPropertyValue('--' + n).trim();
@@ -481,8 +482,30 @@ opened(); show('tune'); requestAnimationFrame(frame); setInterval(analyse, 85);
 new ResizeObserver(() => stale = true).observe($('app'));
 loadCore().then(recompute).catch(() => {}); connect();
 const inClaude = !!window.claude || location.host.includes('claude');
-if ('serviceWorker' in navigator && !inClaude) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { $('offline').textContent = 'Ready to use without internet.'; }).catch(() => {});
+$('ver').textContent = $('ver2').textContent = `Version ${VERSION}, ${RELEASED}`;
+$('check').hidden = inClaude;
+if (inClaude) $('upd').textContent = 'This page updates by itself.';
+else if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, had = !!sw.controller, say = t => { $('upd').textContent = t; };
+  let reg = null, done = false;
+  const reload = () => { keepLocal(); location.reload(); };
+  // A new copy has been stored: switch at once on the start screen, otherwise ask.
+  sw.addEventListener('controllerchange', () => {
+    if (!had || done) return; done = true; say('New version ready.');
+    if (!stream && view === 'tune' && !$('start').hidden) reload(); else $('newver').hidden = false;
+  });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(v => { reg = v; return sw.ready; }).then(() => { $('offline').textContent = 'Ready to use without internet.'; }).catch(() => {});
+  $('reload').onclick = $('later').onclick = e => { $('newver').hidden = true; if (e.target.id === 'reload') reload(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
+  $('check').onclick = async () => {
+    say('Checking…');
+    try {
+      const latest = +(await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text()).match(/keytrue-(\d+)/)[1];
+      if (latest <= VERSION) return say('You have the latest version.');
+      say(`Version ${latest} found. Downloading…`); await reg?.update();
+      setTimeout(() => { if (!done) say(`Version ${latest} is ready. Close the app fully and open it again.`); }, 20000);
+    } catch { say('Could not check. You need to be online.'); }
+  };
 }
 navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear saved pianos
 window.__kt = () => ({ key, reading, activity, piano, target: [...target], B: [...B] });

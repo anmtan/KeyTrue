@@ -1,6 +1,6 @@
 // Keeps a full copy of KeyTrue on the phone so it opens without internet.
-// After changing any file, raise this number so phones fetch the new copy.
-const CACHE = 'keytrue-2';
+// publish.sh raises this number so phones fetch the new copy.
+const CACHE = 'keytrue-3';
 const FILES = ['./', 'index.html', 'app.js', 'core.js', 'mic.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
